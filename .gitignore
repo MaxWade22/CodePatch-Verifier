@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest_tmp/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Large artifacts / runs / models / datasets
+runs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.jsonl
+!tests/fixtures/*.jsonl
+
+# Private research drafts / unpublished plans
+PAPER_PLAN.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

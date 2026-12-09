@@ -1,0 +1,35 @@
+# Model 2: Pairwise Bradley-Terry RM (Same-Task Margin Ranking + L2 Score Regularization)
+model_name_or_path: /data/lhy/rl_workspace/models/Qwen2.5-Coder-7B-Instruct
+train_file: /data/lhy/rl_workspace/verifier/datasets/train_core_balanced.jsonl
+cal_file: /data/lhy/rl_workspace/verifier/datasets/train_cal.jsonl
+output_dir: /data/lhy/rl_workspace/verifier/runs/rm_pairwise_7b_exec_aware
+
+prompt_mode: execution_aware
+max_seq_len: 3584
+max_pairs_per_task: 6
+hard_neg_priority: true
+margin: 0.2
+hard_neg_margin: 0.35
+score_l2_reg: 0.01
+
+qlora: true
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target_modules: all-linear
+
+num_train_epochs: 2.0
+two_phase_backward: false
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 8.0e-5
+head_learning_rate: 5.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.08
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: paged_adamw_8bit
+gradient_checkpointing: true
+attn_implementation: sdpa
+seed: 42
+logging_steps: 10

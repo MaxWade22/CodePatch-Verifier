@@ -1,0 +1,30 @@
+# Phase 4 (Bonus): Industrial verl (Ray + FSDP + vLLM) RLVR GRPO on gpu5090 (RTX 5090 32GB)
+# Strictly uses /data/lhy/rl_workspace/ for all caches, checkpoints, and Ray temp dirs.
+model_name_or_path: /data/lhy/rl_workspace/models/Qwen2.5-Coder-3B-Instruct
+workspace_root: /data/lhy/rl_workspace/verifier/verl_runs
+ray_tmpdir: /data/lhy/rl_workspace/cache/ray_tmp
+hf_home: /data/lhy/rl_workspace/cache/hf
+
+algorithm:
+  adv_estimator: grpo
+  kl_ctrl_coef: 0.001
+
+rollout:
+  name: vllm
+  n: 4
+  temperature: 0.7
+  enforce_eager: true
+  free_cache_engine: true
+  gpu_memory_utilization: 0.38
+  max_prompt_length: 1536
+  max_response_length: 512
+
+actor:
+  use_remove_padding: false
+  fsdp_param_offload: true
+  fsdp_optimizer_offload: true
+  train_batch_size: 8
+  ppo_mini_batch_size: 8
+  ppo_micro_batch_size_per_gpu: 2
+  learning_rate: 1.0e-6
+  total_training_steps: 12

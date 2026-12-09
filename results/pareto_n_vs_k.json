@@ -1,0 +1,431 @@
+{
+  "combined": {
+    "K=1": {
+      "N=1": {
+        "N": 1,
+        "K": 1,
+        "rel_compute_cost": 1.15,
+        "bon": 0.3,
+        "hybrid_vote": 0.3,
+        "weak_bon": 0.3,
+        "oracle": 0.3
+      },
+      "N=2": {
+        "N": 2,
+        "K": 1,
+        "rel_compute_cost": 2.3,
+        "bon": 0.4375,
+        "hybrid_vote": 0.4375,
+        "weak_bon": 0.4375,
+        "oracle": 0.4375
+      },
+      "N=4": {
+        "N": 4,
+        "K": 1,
+        "rel_compute_cost": 4.6,
+        "bon": 0.55,
+        "hybrid_vote": 0.55,
+        "weak_bon": 0.55,
+        "oracle": 0.55
+      },
+      "N=8": {
+        "N": 8,
+        "K": 1,
+        "rel_compute_cost": 9.2,
+        "bon": 0.625,
+        "hybrid_vote": 0.6375,
+        "weak_bon": 0.625,
+        "oracle": 0.6375
+      },
+      "N=16": {
+        "N": 16,
+        "K": 1,
+        "rel_compute_cost": 18.4,
+        "bon": 0.7125,
+        "hybrid_vote": 0.725,
+        "weak_bon": 0.7125,
+        "oracle": 0.75
+      }
+    },
+    "K=2": {
+      "N=1": {
+        "N": 1,
+        "K": 2,
+        "rel_compute_cost": 1.3,
+        "bon": 0.3,
+        "hybrid_vote": 0.3,
+        "weak_bon": 0.3,
+        "oracle": 0.3
+      },
+      "N=2": {
+        "N": 2,
+        "K": 2,
+        "rel_compute_cost": 2.6,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.4375
+      },
+      "N=4": {
+        "N": 4,
+        "K": 2,
+        "rel_compute_cost": 5.2,
+        "bon": 0.5375,
+        "hybrid_vote": 0.5375,
+        "weak_bon": 0.5375,
+        "oracle": 0.55
+      },
+      "N=8": {
+        "N": 8,
+        "K": 2,
+        "rel_compute_cost": 10.4,
+        "bon": 0.6375,
+        "hybrid_vote": 0.6375,
+        "weak_bon": 0.6375,
+        "oracle": 0.6375
+      },
+      "N=16": {
+        "N": 16,
+        "K": 2,
+        "rel_compute_cost": 20.8,
+        "bon": 0.725,
+        "hybrid_vote": 0.7375,
+        "weak_bon": 0.725,
+        "oracle": 0.75
+      }
+    },
+    "K=4": {
+      "N=1": {
+        "N": 1,
+        "K": 4,
+        "rel_compute_cost": 1.6,
+        "bon": 0.3,
+        "hybrid_vote": 0.3,
+        "weak_bon": 0.3,
+        "oracle": 0.3
+      },
+      "N=2": {
+        "N": 2,
+        "K": 4,
+        "rel_compute_cost": 3.2,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.4375
+      },
+      "N=4": {
+        "N": 4,
+        "K": 4,
+        "rel_compute_cost": 6.4,
+        "bon": 0.5375,
+        "hybrid_vote": 0.5375,
+        "weak_bon": 0.5375,
+        "oracle": 0.55
+      },
+      "N=8": {
+        "N": 8,
+        "K": 4,
+        "rel_compute_cost": 12.8,
+        "bon": 0.625,
+        "hybrid_vote": 0.6375,
+        "weak_bon": 0.625,
+        "oracle": 0.6375
+      },
+      "N=16": {
+        "N": 16,
+        "K": 4,
+        "rel_compute_cost": 25.6,
+        "bon": 0.7375,
+        "hybrid_vote": 0.7375,
+        "weak_bon": 0.7375,
+        "oracle": 0.75
+      }
+    }
+  },
+  "cachetools": {
+    "K=1": {
+      "N=1": {
+        "N": 1,
+        "K": 1,
+        "rel_compute_cost": 1.15,
+        "bon": 0.225,
+        "hybrid_vote": 0.225,
+        "weak_bon": 0.225,
+        "oracle": 0.225
+      },
+      "N=2": {
+        "N": 2,
+        "K": 1,
+        "rel_compute_cost": 2.3,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.425
+      },
+      "N=4": {
+        "N": 4,
+        "K": 1,
+        "rel_compute_cost": 4.6,
+        "bon": 0.5,
+        "hybrid_vote": 0.5,
+        "weak_bon": 0.5,
+        "oracle": 0.5
+      },
+      "N=8": {
+        "N": 8,
+        "K": 1,
+        "rel_compute_cost": 9.2,
+        "bon": 0.525,
+        "hybrid_vote": 0.525,
+        "weak_bon": 0.525,
+        "oracle": 0.525
+      },
+      "N=16": {
+        "N": 16,
+        "K": 1,
+        "rel_compute_cost": 18.4,
+        "bon": 0.7,
+        "hybrid_vote": 0.7,
+        "weak_bon": 0.7,
+        "oracle": 0.725
+      }
+    },
+    "K=2": {
+      "N=1": {
+        "N": 1,
+        "K": 2,
+        "rel_compute_cost": 1.3,
+        "bon": 0.225,
+        "hybrid_vote": 0.225,
+        "weak_bon": 0.225,
+        "oracle": 0.225
+      },
+      "N=2": {
+        "N": 2,
+        "K": 2,
+        "rel_compute_cost": 2.6,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.425
+      },
+      "N=4": {
+        "N": 4,
+        "K": 2,
+        "rel_compute_cost": 5.2,
+        "bon": 0.5,
+        "hybrid_vote": 0.5,
+        "weak_bon": 0.5,
+        "oracle": 0.5
+      },
+      "N=8": {
+        "N": 8,
+        "K": 2,
+        "rel_compute_cost": 10.4,
+        "bon": 0.525,
+        "hybrid_vote": 0.525,
+        "weak_bon": 0.525,
+        "oracle": 0.525
+      },
+      "N=16": {
+        "N": 16,
+        "K": 2,
+        "rel_compute_cost": 20.8,
+        "bon": 0.725,
+        "hybrid_vote": 0.725,
+        "weak_bon": 0.725,
+        "oracle": 0.725
+      }
+    },
+    "K=4": {
+      "N=1": {
+        "N": 1,
+        "K": 4,
+        "rel_compute_cost": 1.6,
+        "bon": 0.225,
+        "hybrid_vote": 0.225,
+        "weak_bon": 0.225,
+        "oracle": 0.225
+      },
+      "N=2": {
+        "N": 2,
+        "K": 4,
+        "rel_compute_cost": 3.2,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.425
+      },
+      "N=4": {
+        "N": 4,
+        "K": 4,
+        "rel_compute_cost": 6.4,
+        "bon": 0.5,
+        "hybrid_vote": 0.5,
+        "weak_bon": 0.5,
+        "oracle": 0.5
+      },
+      "N=8": {
+        "N": 8,
+        "K": 4,
+        "rel_compute_cost": 12.8,
+        "bon": 0.525,
+        "hybrid_vote": 0.525,
+        "weak_bon": 0.525,
+        "oracle": 0.525
+      },
+      "N=16": {
+        "N": 16,
+        "K": 4,
+        "rel_compute_cost": 25.6,
+        "bon": 0.725,
+        "hybrid_vote": 0.725,
+        "weak_bon": 0.725,
+        "oracle": 0.725
+      }
+    }
+  },
+  "colorama": {
+    "K=1": {
+      "N=1": {
+        "N": 1,
+        "K": 1,
+        "rel_compute_cost": 1.15,
+        "bon": 0.375,
+        "hybrid_vote": 0.375,
+        "weak_bon": 0.375,
+        "oracle": 0.375
+      },
+      "N=2": {
+        "N": 2,
+        "K": 1,
+        "rel_compute_cost": 2.3,
+        "bon": 0.45,
+        "hybrid_vote": 0.45,
+        "weak_bon": 0.45,
+        "oracle": 0.45
+      },
+      "N=4": {
+        "N": 4,
+        "K": 1,
+        "rel_compute_cost": 4.6,
+        "bon": 0.6,
+        "hybrid_vote": 0.6,
+        "weak_bon": 0.6,
+        "oracle": 0.6
+      },
+      "N=8": {
+        "N": 8,
+        "K": 1,
+        "rel_compute_cost": 9.2,
+        "bon": 0.725,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.725,
+        "oracle": 0.75
+      },
+      "N=16": {
+        "N": 16,
+        "K": 1,
+        "rel_compute_cost": 18.4,
+        "bon": 0.725,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.725,
+        "oracle": 0.775
+      }
+    },
+    "K=2": {
+      "N=1": {
+        "N": 1,
+        "K": 2,
+        "rel_compute_cost": 1.3,
+        "bon": 0.375,
+        "hybrid_vote": 0.375,
+        "weak_bon": 0.375,
+        "oracle": 0.375
+      },
+      "N=2": {
+        "N": 2,
+        "K": 2,
+        "rel_compute_cost": 2.6,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.45
+      },
+      "N=4": {
+        "N": 4,
+        "K": 2,
+        "rel_compute_cost": 5.2,
+        "bon": 0.575,
+        "hybrid_vote": 0.575,
+        "weak_bon": 0.575,
+        "oracle": 0.6
+      },
+      "N=8": {
+        "N": 8,
+        "K": 2,
+        "rel_compute_cost": 10.4,
+        "bon": 0.75,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.75,
+        "oracle": 0.75
+      },
+      "N=16": {
+        "N": 16,
+        "K": 2,
+        "rel_compute_cost": 20.8,
+        "bon": 0.725,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.725,
+        "oracle": 0.775
+      }
+    },
+    "K=4": {
+      "N=1": {
+        "N": 1,
+        "K": 4,
+        "rel_compute_cost": 1.6,
+        "bon": 0.375,
+        "hybrid_vote": 0.375,
+        "weak_bon": 0.375,
+        "oracle": 0.375
+      },
+      "N=2": {
+        "N": 2,
+        "K": 4,
+        "rel_compute_cost": 3.2,
+        "bon": 0.425,
+        "hybrid_vote": 0.425,
+        "weak_bon": 0.425,
+        "oracle": 0.45
+      },
+      "N=4": {
+        "N": 4,
+        "K": 4,
+        "rel_compute_cost": 6.4,
+        "bon": 0.575,
+        "hybrid_vote": 0.575,
+        "weak_bon": 0.575,
+        "oracle": 0.6
+      },
+      "N=8": {
+        "N": 8,
+        "K": 4,
+        "rel_compute_cost": 12.8,
+        "bon": 0.725,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.725,
+        "oracle": 0.75
+      },
+      "N=16": {
+        "N": 16,
+        "K": 4,
+        "rel_compute_cost": 25.6,
+        "bon": 0.75,
+        "hybrid_vote": 0.75,
+        "weak_bon": 0.75,
+        "oracle": 0.775
+      }
+    }
+  }
+}

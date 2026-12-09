@@ -1,0 +1,511 @@
+{
+  "combined": {
+    "num_scored": 1280,
+    "num_positives": 416,
+    "auroc_overall": 0.9773,
+    "auprc_overall": 0.9316,
+    "auroc_pos_vs_tier3_hard_neg": 0.7335,
+    "auroc_pos_vs_nonempty_neg": 0.9634,
+    "calibration": {
+      "ece": 0.1767,
+      "brier": 0.124,
+      "nll": 0.3291,
+      "bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 802,
+          "avg_conf": 0.0001,
+          "avg_acc": 0.0012
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 2,
+          "avg_conf": 0.1824,
+          "avg_acc": 0.5
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 72,
+          "avg_conf": 0.2657,
+          "avg_acc": 0.7222
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 163,
+          "avg_conf": 0.3507,
+          "avg_acc": 0.8405
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 148,
+          "avg_conf": 0.4367,
+          "avg_acc": 0.9122
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 91,
+          "avg_conf": 0.5184,
+          "avg_acc": 0.967
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 2,
+          "avg_conf": 0.6514,
+          "avg_acc": 1.0
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 0,
+          "avg_conf": null,
+          "avg_acc": null
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 0,
+          "avg_conf": null,
+          "avg_acc": null
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 0,
+          "avg_conf": null,
+          "avg_acc": null
+        }
+      ]
+    },
+    "dual_gate": {
+      "total_public_pass": 486,
+      "total_true_positives": 416,
+      "total_false_positives": 70,
+      "raw_weak_test_fp_rate": 0.144,
+      "threshold_sweep": [
+        {
+          "tau": 0.3,
+          "fp_interception_rate": 0.4,
+          "tp_retention_rate": 0.8702,
+          "accepted_precision": 0.896,
+          "rejected_fp": 28,
+          "total_fp": 70,
+          "accepted_tp": 362,
+          "total_tp": 416
+        },
+        {
+          "tau": 0.4,
+          "fp_interception_rate": 0.7714,
+          "tp_retention_rate": 0.5409,
+          "accepted_precision": 0.9336,
+          "rejected_fp": 54,
+          "total_fp": 70,
+          "accepted_tp": 225,
+          "total_tp": 416
+        },
+        {
+          "tau": 0.5,
+          "fp_interception_rate": 0.9571,
+          "tp_retention_rate": 0.2163,
+          "accepted_precision": 0.9677,
+          "rejected_fp": 67,
+          "total_fp": 70,
+          "accepted_tp": 90,
+          "total_tp": 416
+        },
+        {
+          "tau": 0.6,
+          "fp_interception_rate": 1.0,
+          "tp_retention_rate": 0.0048,
+          "accepted_precision": 1.0,
+          "rejected_fp": 70,
+          "total_fp": 70,
+          "accepted_tp": 2,
+          "total_tp": 416
+        },
+        {
+          "tau": 0.7,
+          "fp_interception_rate": 1.0,
+          "tp_retention_rate": 0.0,
+          "accepted_precision": 0.0,
+          "rejected_fp": 70,
+          "total_fp": 70,
+          "accepted_tp": 0,
+          "total_tp": 416
+        }
+      ]
+    },
+    "fp_interception_at_tp_retention": [
+      {
+        "target_tp_retention": 0.95,
+        "tau": 0.2689,
+        "actual_tp_retention": 0.9615,
+        "fp_interception_rate": 0.2,
+        "caught_fp": 14,
+        "total_fp": 70
+      },
+      {
+        "target_tp_retention": 0.9,
+        "tau": 0.2942,
+        "actual_tp_retention": 0.9231,
+        "fp_interception_rate": 0.3286,
+        "caught_fp": 23,
+        "total_fp": 70
+      },
+      {
+        "target_tp_retention": 0.85,
+        "tau": 0.3208,
+        "actual_tp_retention": 0.8702,
+        "fp_interception_rate": 0.4,
+        "caught_fp": 28,
+        "total_fp": 70
+      }
+    ]
+  },
+  "by_repo": {
+    "cachetools": {
+      "num_scored": 640,
+      "num_positives": 152,
+      "auroc_overall": 0.9875,
+      "auprc_overall": 0.9208,
+      "auroc_pos_vs_tier3_hard_neg": 0.4901,
+      "auroc_pos_vs_nonempty_neg": 0.9792,
+      "calibration": {
+        "ece": 0.1415,
+        "brier": 0.0959,
+        "nll": 0.2447,
+        "bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 480,
+            "avg_conf": 0.0001,
+            "avg_acc": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 33,
+            "avg_conf": 0.261,
+            "avg_acc": 1.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 56,
+            "avg_conf": 0.3479,
+            "avg_acc": 1.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 42,
+            "avg_conf": 0.4373,
+            "avg_acc": 0.881
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 29,
+            "avg_conf": 0.5182,
+            "avg_acc": 0.8966
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          }
+        ]
+      },
+      "dual_gate": {
+        "total_public_pass": 164,
+        "total_true_positives": 152,
+        "total_false_positives": 12,
+        "raw_weak_test_fp_rate": 0.0732,
+        "threshold_sweep": [
+          {
+            "tau": 0.3,
+            "fp_interception_rate": 0.3333,
+            "tp_retention_rate": 0.7829,
+            "accepted_precision": 0.937,
+            "rejected_fp": 4,
+            "total_fp": 12,
+            "accepted_tp": 119,
+            "total_tp": 152
+          },
+          {
+            "tau": 0.4,
+            "fp_interception_rate": 0.3333,
+            "tp_retention_rate": 0.4145,
+            "accepted_precision": 0.8873,
+            "rejected_fp": 4,
+            "total_fp": 12,
+            "accepted_tp": 63,
+            "total_tp": 152
+          },
+          {
+            "tau": 0.5,
+            "fp_interception_rate": 0.75,
+            "tp_retention_rate": 0.1711,
+            "accepted_precision": 0.8966,
+            "rejected_fp": 9,
+            "total_fp": 12,
+            "accepted_tp": 26,
+            "total_tp": 152
+          },
+          {
+            "tau": 0.6,
+            "fp_interception_rate": 1.0,
+            "tp_retention_rate": 0.0,
+            "accepted_precision": 0.0,
+            "rejected_fp": 12,
+            "total_fp": 12,
+            "accepted_tp": 0,
+            "total_tp": 152
+          },
+          {
+            "tau": 0.7,
+            "fp_interception_rate": 1.0,
+            "tp_retention_rate": 0.0,
+            "accepted_precision": 0.0,
+            "rejected_fp": 12,
+            "total_fp": 12,
+            "accepted_tp": 0,
+            "total_tp": 152
+          }
+        ]
+      },
+      "fp_interception_at_tp_retention": [
+        {
+          "target_tp_retention": 0.95,
+          "tau": 0.2227,
+          "actual_tp_retention": 0.9605,
+          "fp_interception_rate": 0.3333,
+          "caught_fp": 4,
+          "total_fp": 12
+        },
+        {
+          "target_tp_retention": 0.9,
+          "tau": 0.2689,
+          "actual_tp_retention": 0.9276,
+          "fp_interception_rate": 0.3333,
+          "caught_fp": 4,
+          "total_fp": 12
+        },
+        {
+          "target_tp_retention": 0.85,
+          "tau": 0.2942,
+          "actual_tp_retention": 0.8618,
+          "fp_interception_rate": 0.3333,
+          "caught_fp": 4,
+          "total_fp": 12
+        }
+      ]
+    },
+    "colorama": {
+      "num_scored": 640,
+      "num_positives": 264,
+      "auroc_overall": 0.9706,
+      "auprc_overall": 0.9467,
+      "auroc_pos_vs_tier3_hard_neg": 0.8201,
+      "auroc_pos_vs_nonempty_neg": 0.9532,
+      "calibration": {
+        "ece": 0.212,
+        "brier": 0.1521,
+        "nll": 0.4135,
+        "bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 322,
+            "avg_conf": 0.0001,
+            "avg_acc": 0.0031
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 2,
+            "avg_conf": 0.1824,
+            "avg_acc": 0.5
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 39,
+            "avg_conf": 0.2698,
+            "avg_acc": 0.4872
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 107,
+            "avg_conf": 0.3522,
+            "avg_acc": 0.757
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 106,
+            "avg_conf": 0.4365,
+            "avg_acc": 0.9245
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 62,
+            "avg_conf": 0.5186,
+            "avg_acc": 1.0
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 2,
+            "avg_conf": 0.6514,
+            "avg_acc": 1.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": null,
+            "avg_acc": null
+          }
+        ]
+      },
+      "dual_gate": {
+        "total_public_pass": 322,
+        "total_true_positives": 264,
+        "total_false_positives": 58,
+        "raw_weak_test_fp_rate": 0.1801,
+        "threshold_sweep": [
+          {
+            "tau": 0.3,
+            "fp_interception_rate": 0.4138,
+            "tp_retention_rate": 0.9205,
+            "accepted_precision": 0.8773,
+            "rejected_fp": 24,
+            "total_fp": 58,
+            "accepted_tp": 243,
+            "total_tp": 264
+          },
+          {
+            "tau": 0.4,
+            "fp_interception_rate": 0.8621,
+            "tp_retention_rate": 0.6136,
+            "accepted_precision": 0.9529,
+            "rejected_fp": 50,
+            "total_fp": 58,
+            "accepted_tp": 162,
+            "total_tp": 264
+          },
+          {
+            "tau": 0.5,
+            "fp_interception_rate": 1.0,
+            "tp_retention_rate": 0.2424,
+            "accepted_precision": 1.0,
+            "rejected_fp": 58,
+            "total_fp": 58,
+            "accepted_tp": 64,
+            "total_tp": 264
+          },
+          {
+            "tau": 0.6,
+            "fp_interception_rate": 1.0,
+            "tp_retention_rate": 0.0076,
+            "accepted_precision": 1.0,
+            "rejected_fp": 58,
+            "total_fp": 58,
+            "accepted_tp": 2,
+            "total_tp": 264
+          },
+          {
+            "tau": 0.7,
+            "fp_interception_rate": 1.0,
+            "tp_retention_rate": 0.0,
+            "accepted_precision": 0.0,
+            "rejected_fp": 58,
+            "total_fp": 58,
+            "accepted_tp": 0,
+            "total_tp": 264
+          }
+        ]
+      },
+      "fp_interception_at_tp_retention": [
+        {
+          "target_tp_retention": 0.95,
+          "tau": 0.2942,
+          "actual_tp_retention": 0.9583,
+          "fp_interception_rate": 0.3276,
+          "caught_fp": 19,
+          "total_fp": 58
+        },
+        {
+          "target_tp_retention": 0.9,
+          "tau": 0.3208,
+          "actual_tp_retention": 0.9205,
+          "fp_interception_rate": 0.4138,
+          "caught_fp": 24,
+          "total_fp": 58
+        },
+        {
+          "target_tp_retention": 0.85,
+          "tau": 0.3486,
+          "actual_tp_retention": 0.8523,
+          "fp_interception_rate": 0.6207,
+          "caught_fp": 36,
+          "total_fp": 58
+        }
+      ]
+    }
+  }
+}
