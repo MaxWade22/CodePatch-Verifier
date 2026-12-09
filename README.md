@@ -1,50 +1,52 @@
 # CodePatch-Verifier
 
-> **Outcome Reward Modeling, Generative Critique-RM, Test-Time Compute Scaling (`N = 1..16`), and Industrial `verl 0.10.0` RLVR Integration for Repository-Level Python Code Repair**
+**简体中文** | [English](./README_EN.md)
 
-[![Unit Tests](https://img.shields.io/badge/pytest-30%2F30%20passed-brightgreen)](#reproduction--unit-tests)
-[![Zero Leakage](https://img.shields.io/badge/cross--repo%20leakage-0%20verified-blue)](#1-motivation--zero-leakage-protocol)
-[![Backbone](https://img.shields.io/badge/Verifier-Qwen2.5--Coder--7B-purple)](#2-three-verifier-paradigms--training-recipe)
-[![RLVR](https://img.shields.io/badge/RLVR-verl%200.10%20(Ray%2BFSDP2%2BvLLM)-orange)](#5-exp-4-industrial-verl-0100-rlvr-closed-loop)
+> **面向仓库级 Python 代码修复的 Outcome Reward Modeling、Generative Critique-RM、Test-Time Compute Scaling（`N = 1..16`）与工业级 `verl 0.10.0` RLVR 闭环系统**
 
----
-
-## 1. Motivation & Zero-Leakage Protocol
-
-In repository-level automated code repair, two empirical bottlenecks limit multi-turn policy agents:
-1. **Large Selection Gap (`Pass@1 → Pass@16`)**: Even a 14-repo fine-tuned 7B repair agent (`Qwen2.5-Coder-7B-Instruct` SFT v2) achieves only **30.0% `Pass@1`** on unseen repositories while reaching **75.0% `Oracle Pass@16`** (**+45.0 pp** unrealized headroom).
-2. **Weak-Test False Positives**: In real CI / issue-reproduction pipelines, publicly visible tests are incomplete. Under our strict Weak-Oracle simulator (exposing only 1 test or 20% of failing tests during agent rollout while holding back the rest as an immutable hidden suite), **14.40%** of public-passing patches (`70 / 486`, rising to **18.01%** on `colorama`) are **false positives** that fail hidden regression tests.
-
-### Strict Zero-Leakage Guarantees (Automated by `tests/test_no_leakage.py`)
-- **Repository-Level Disjoint Splits**:
-  - **Training Pool (14 repos, 392 tasks)**: 8 multi-policy sources merged (`5,736` raw -> **`2,145`** unique `(task_id, sha256(diff))`, 0 label conflicts, 0 held-out leaks).
-    - `train_core_balanced.jsonl` (12 repos, 344 tasks): **1,806 patches** (`489` positive, `64` Tier-3 weak-test false positives, `990` Tier-2 medium negatives, `263` Tier-1 easy negatives capped at **19.97% ≤ 20%** to prevent length/format reward hacking).
-    - `train_cal.jsonl` (internal calibration fold: `inflection` + `itsdangerous`, 42 tasks): **164 patches** used **exclusively** for Temperature Scaling calibration.
-  - **Frozen Cross-Repo Evaluation Pool (2 completely unseen repos, 80 tasks × `N=16` = 1,280 patches)**:
-    - `val_cachetools_n16.jsonl` (`cachetools`, 40 tasks, `640/640`, SHA-256 locked).
-    - `test_colorama_n16.jsonl` (`colorama`, 40 tasks, `640/640`, SHA-256 locked).
-    - Generated under true **Weak-Oracle Isolation** (`WeakOracleToolExecutor` blocks `read_file`/`search_code`/`run_tests` from touching hidden tests) with 1 greedy (`T=0.0`) + 15 stochastic (`T=0.7`) trajectories.
-- **Wire-Level Prompt Firewall**: Every single training and evaluation prompt passes `assert_no_prompt_leakage()` verifying zero hidden test IDs, zero hidden tracebacks, and zero leakage of execution logs in `diff_only` mode.
+[![Unit Tests](https://img.shields.io/badge/pytest-30%2F30%20passed-brightgreen)](#7-复现与单元测试)
+[![Zero Leakage](https://img.shields.io/badge/cross--repo%20leakage-0%20verified-blue)](#1-研究动机与零泄露协议)
+[![Backbone](https://img.shields.io/badge/Verifier-Qwen2.5--Coder--7B-purple)](#2-三种-verifier-范式与单卡-24gb-训练配方)
+[![RLVR](https://img.shields.io/badge/RLVR-verl%200.10%20(Ray%2BFSDP2%2BvLLM)-orange)](#5-exp-4工业级-verl-0100-rlvr-闭环实测)
 
 ---
 
-## 2. Three Verifier Paradigms & Single-GPU 24GB Recipe
+## 1. 研究动机与零泄露协议
 
-All 6 Verifier variants are trained on `Qwen2.5-Coder-7B-Instruct` using **4-bit NF4 QLoRA (`r=32, alpha=64`)** on a single RTX 4090 (24GB) with zero-padding Flash-SDPA (`bs=1, attention_mask=None`), BF16 frozen embeddings, `PagedAdamW8bit`, and gradient checkpointing:
+在仓库级自动化代码修复（Repository-Level Code Repair）任务中，多轮修复 Policy Agent 面临两个核心实证瓶颈：
+1. **巨大的选优鸿沟（`Pass@1 → Pass@16`）**：即便是在 14 个开源仓库上微调后的 7B 修复模型（`Qwen2.5-Coder-7B-Instruct` SFT v2），在严格未见仓库上的贪心 `Pass@1` 仅为 **30.0%**，而 `Oracle Pass@16` 高达 **75.0%**，存在 **+45.0 pp** 的未释放选优空间。
+2. **弱公开测试的假阳性陷阱（Weak-Test False Positives）**：真实 CI 或 Issue 复现场景中，可见公开测试往往不完整。在我们的严格弱公开测试模拟器（Weak-Oracle Simulator，Rollout 期间仅暴露 1 条或 20% 的失败测试，其余作为不可变隐藏回归测试集严格隔离）下，通过弱公开测试的候选补丁中有 **14.40%**（`70 / 486`，`colorama` 仓库高达 **18.01%**）为**假阳性补丁（Tier-3 Plausible Patches）**，无法通过完整隐藏回归测试。
 
-| Paradigm | Loss & Scoring Formulation | Peak VRAM (4090) | Key Strengths |
+### 严格零泄露保障（由 `tests/test_no_leakage.py` 自动化强制校验）
+- **仓库级严格隔离划分**：
+  - **训练池（14 个训练仓库，392 题）**：汇聚 8 个多策略 Rollout 来源（原始 `5,736` 条 → 按 `(task_id, sha256(diff))` 去重至 **`2,145`** 条，0 标签冲突、0 评测仓泄露）：
+    - `train_core_balanced.jsonl`（12 个训练仓库，344 题）：**1,806 条补丁**（`489` 条正样本、`64` 条 Tier-3 弱测假阳性、`990` 条 Tier-2 中等负样本、`263` 条 Tier-1 简单负样本；Easy-Neg 占负样本比例严控为 **19.97% ≤ 20%**，防止 Verifier 学成长度/格式捷径）。
+    - `train_cal.jsonl`（训练仓内部切出的校准折：`inflection` + `itsdangerous`，42 题）：**164 条补丁**，**专门**用于拟合 post-hoc Temperature Scaling 温度参数，严禁任何评测仓库参与校准。
+  - **冻结跨仓评测池（2 个完全未见仓库，80 题 × `N=16` = 1,280 条补丁）**：
+    - `val_cachetools_n16.jsonl`（`cachetools`，40 题，`640/640`，SHA-256 锁定）。
+    - `test_colorama_n16.jsonl`（`colorama`，40 题，`640/640`，SHA-256 锁定）。
+    - 在真实 **Weak-Oracle 工具级隔离**下生成（`WeakOracleToolExecutor` 阻断 `read_file`/`search_code`/`run_tests` 访问任何隐藏测试），每题包含 1 条贪心（`T=0.0`）+ 15 条温度采样（`T=0.7`）轨迹。
+- **Prompt 线级防火墙**：所有训练与评测 Prompt 均经 `assert_no_prompt_leakage()` 强制校验，确保零隐藏测试节点名、零隐藏 traceback 泄露，且 `diff_only` 模式绝对不包含执行日志。
+
+---
+
+## 2. 三种 Verifier 范式与单卡 24GB 训练配方
+
+全部 6 个 Verifier 变体均基于 `Qwen2.5-Coder-7B-Instruct`，在单卡 RTX 4090（24GB）上使用 **4-bit NF4 QLoRA（`r=32, alpha=64`）** + 零填充 Flash-SDPA（`bs=1, attention_mask=None`）+ BF16 冻结词表 + `PagedAdamW8bit` + 梯度检查点训练完成：
+
+| Verifier 范式 | 损失函数与打分机制 | 4090 峰值显存 | 核心优势 |
 | :--- | :--- | :---: | :--- |
-| **Model 1: Pointwise ORM** (`train_pointwise_orm.py`) | Hard-Negative Weighted BCE (`w_tier3=3.0, w_tier2=1.2, w_tier1=0.6`) on no-`lm_head` `Qwen2Model` + FP32 linear head + **Temperature Scaling** fit strictly on internal `train_cal`. | **8.35 GB** | Best probability calibration (**ECE `0.0490`**); `diff_only` variant eliminates shortcut bias (**Tier-3 AUROC `0.9009`**). |
-| **Model 2: Pairwise BT-RM** (`train_pairwise_rm.py`) | Same-task Bradley-Terry Margin Loss `softplus(m - (r+ - r-)) + λ(r+² + r-²)` prioritizing `(pos, tier3_hard_neg)` pairs (416 pairs, direct checkpointed backward) + `train_cal` calibration. | **9.39 GB** | Highest overall ranking discrimination (**AUROC `0.9841`**, **AUPRC `0.9602`**) and **`73.8%`** Hybrid Weighted Voting (`97.2%` Gap Recovery). |
-| **Model 3: Generative Critique-RM** (`train_generative_rm.py`) | Rejection-sampled DeepSeek critiques (`1,256/1,700 = 73.9%` verdict-consistent -> `844` base-rate-matched unique critiques) trained via Assistant-only masked SFT -> lossless CPU BF16 merge -> **vLLM 0.12 Prefix Caching** continuous `PASS`/`FAIL` first-token logprob scoring (`K=1, 2, 4`). | **10.05 GB** | **#1 Pure `Best-of-16 = 73.8%`** (`cachetools 72.5% = 100% Oracle`), human-readable root-cause critiques catching linked-list/invariant bugs; Prefix Caching runs `K=4` in only **2.15×** wall-clock of `K=1` (`0.82` vs `1.76 cand/s`). |
+| **Model 1: Pointwise ORM** (`train_pointwise_orm.py`) | 去掉 `lm_head` 的 `Qwen2Model` + FP32 线性头；Hard-Neg 加权 BCE（`w_tier3=3.0, w_tier2=1.2, w_tier1=0.6`）+ 仅在内部 `train_cal` 上拟合 **Temperature Scaling**。 | **8.35 GB** | 最佳概率校准度（**ECE `0.0490`**）；`diff_only` 变体消除锚定捷径（**Tier-3 AUROC `0.9009`**）。 |
+| **Model 2: Pairwise BT-RM** (`train_pairwise_rm.py`) | 同题配对 Bradley-Terry Margin Loss `softplus(m - (r+ - r-)) + λ(r+² + r-²)`，优先采样 `(pos, tier3_hard_neg)` 对（416 对，支持直接检查点反向传播与两阶段精确反向传播）+ `train_cal` 校准。 | **9.39 GB** | 最高全局排序判别力（**AUROC `0.9841`**、**AUPRC `0.9602`**）及 **`73.8%`** 加权聚类投票修复率（Gap Recovery `97.2%`）。 |
+| **Model 3: Generative Critique-RM** (`train_generative_rm.py`) | 使用 DeepSeek 并发合成结构化代码审查链并经 Verdict 一致性拒绝采样（`1,256/1,700 = 73.9%` → `844` 条正负基率匹配唯一 Critique），Assistant-only Mask SFT → 无损 CPU BF16 合并 → **vLLM 0.12 Prefix Caching** 读取 `PASS`/`FAIL` 首 token 连续 logprob 打分（`K=1, 2, 4`）。 | **10.05 GB** | **全场最高纯 `Best-of-16 = 73.8%`**（`cachetools 72.5% = 100% Oracle`），输出可读根因审查链精准揪出链表/不变量 Bug；Prefix Caching 下 `K=4` 仅耗时 `K=1` 的 **2.15×**（`0.82` vs `1.76 cand/s`）。 |
 
 ---
 
-## 3. Core Experimental Results (Strictly Unseen Cross-Repo: `cachetools` + `colorama`)
+## 3. 核心跨仓实测结果（严格未见仓库：`cachetools` + `colorama`）
 
-### Exp 1: Three Verifier Paradigms & Calibration / Hard-Negative Comparison (80 Tasks, 1,280 Patches)
+### Exp 1：三种 Verifier 范式与校准 / 难负样本全面对比（80 题，1,280 条补丁）
 
-| Verifier Model | Prompt Mode | AUROC ↑ | AUPRC ↑ | Tier-3 Hard-Neg AUROC ↑ | ECE ↓ | Brier ↓ | FP Catch @90% TP ↑ | FP Catch @85% TP ↑ | Pure `BoN@16` ↑ | `Hybrid Vote@16` ↑ | `WeakFilt+Hyb@16` ↑ | Gap Recovery ↑ |
+| Verifier 模型 / 基线 | 输入模式 | AUROC ↑ | AUPRC ↑ | Tier-3 难负 AUROC ↑ | ECE ↓ | Brier ↓ | 假阳性拦截 `@90% TP` ↑ | 假阳性拦截 `@85% TP` ↑ | 纯 `BoN@16` ↑ | `Hybrid Vote@16` ↑ | `WeakFilt+Hyb@16` ↑ | Gap Recovery ↑ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | *Pass@1 (Greedy)* | — | — | — | — | — | — | — | — | 30.0% | — | — | 0.0% |
 | *Random@16* | — | — | — | — | — | — | — | — | 32.5% | — | — | 5.6% |
@@ -56,24 +58,24 @@ All 6 Verifier variants are trained on `Qwen2.5-Coder-7B-Instruct` using **4-bit
 | **Pairwise BT-RM** | Diff-Only | 0.9235 | 0.8720 | 0.7947 | 0.1118 | 0.1348 | 28.6% | 30.0% | 55.0% | 60.0% | **73.8%** | **97.2%*** |
 | **Critique-RM (`K=1`)** | Exec-Aware | 0.9773 | 0.9316 | 0.7335 | 0.1767 | 0.1240 | 32.9% | 40.0% | 71.2% | 72.5% | 72.5% | 94.4% |
 | **Critique-RM (`K=4`)** | Exec-Aware | 0.9757 | 0.9321 | 0.7143 | 0.1812 | 0.1294 | 25.7% | 38.6% | **73.8%** | **73.8%** | **73.8%** | **97.2%** |
-| *Oracle Pass@16 (Upper Bound)* | — | — | — | — | — | — | — | — | *75.0%* | — | — | *100.0%* |
+| *Oracle Pass@16（理论上界）* | — | — | — | — | — | — | — | — | *75.0%* | — | — | *100.0%* |
 
-*\*For Diff-Only verifiers, Gap Recovery `97.2%` corresponds to orthogonal **Weak-Filter + Diff-Only Hybrid Voting** (`73.8%`: `cachetools 72.5% = 100.0% Oracle`, `colorama 75.0%`).*
+*\*Diff-Only 验证器的 `97.2%` Gap Recovery 对应正交组合策略 **`Weak-Filter + Diff-Only Hybrid Voting`**（`73.8%`：`cachetools 72.5% = 100.0% Oracle`，`colorama 75.0%`）。*
 
-#### Per-Repository Breakdown (`cachetools` 40 tasks vs `colorama` 40 tasks)
-- **`cachetools`** (`Pass@1=22.5%`, `Maj@16=50.0%`, `Weak+Maj=70.0%`, `Oracle@16=72.5%`, 12 weak-test FPs):
-  - `BT-RM (Exec-Aware) Hybrid Vote`, `Critique-RM (K=4) BoN/Hyb`, and `Weak-Filter + ORM (Diff-Only)` **all hit `72.5%` = `100.0%` of Oracle Pass@16** (`+22.5 pp` over `Maj@16`)!
-  - `ORM (Diff-Only)` achieves **`0.9808` Tier-3 AUROC** and intercepts **`100.0%` (12/12)** of weak-test false positives even at **95% TP retention**!
-- **`colorama`** (`Pass@1=37.5%`, `Maj@16=67.5%`, `Weak+Rand=72.7%`, `Oracle@16=77.5%`, 58 weak-test FPs):
-  - `BT-RM (Exec-Aware)` reaches **`0.9824` AUROC**, **`0.8860` Tier-3 AUROC**, **`81.0%`** FP catch `@85% TP`, and **`75.0%` (`93.8%` Gap Recovery)**, matched by `Critique-RM (K=4)` (`75.0%` pure BoN) and `Weak-Filter + ORM (Diff-Only)` (`75.0%`).
+#### 分仓库明细（`cachetools` 40 题 vs `colorama` 40 题）
+- **`cachetools`**（`Pass@1=22.5%`、`Maj@16=50.0%`、`Weak+Maj=70.0%`、`Oracle@16=72.5%`，含 12 条弱测假阳性）：
+  - `BT-RM (Exec-Aware) Hybrid Vote`、`Critique-RM (K=4) BoN/Hyb` 与 `Weak-Filter + ORM (Diff-Only)` **全部触达 `72.5%` = `100.0%` Oracle 上界**（超 `Maj@16` **+22.5 pp**）。
+  - `ORM (Diff-Only)` 取得 **`0.9808` Tier-3 AUROC**，即使在 **95% TP 保留率**下也拦截了 **`100.0%`（12/12）** 全部弱测假阳性。
+- **`colorama`**（`Pass@1=37.5%`、`Maj@16=67.5%`、`Weak+Rand=72.7%`、`Oracle@16=77.5%`，含 58 条弱测假阳性）：
+  - `BT-RM (Exec-Aware)` 取得 **`0.9824` AUROC**、**`0.8860` Tier-3 AUROC**、**`81.0%`** 假阳性拦截（`@85% TP`）及 **`75.0%`（`93.8%` Gap Recovery）**，`Critique-RM (K=4)` 与 `Weak-Filter + ORM (Diff-Only)` 同样达到 `75.0%`。
 
 ---
 
-### Exp 2: Test-Time Compute Scaling Curves (`N = 1, 2, 4, 8, 16`)
+### Exp 2：Test-Time Compute Scaling 曲线（`N = 1, 2, 4, 8, 16`）
 
 ![Cross-Repo Test-Time Scaling](assets/tts_scaling_combined.png)
 
-| Selection Strategy (Combined 80 Tasks) | `N=1` | `N=2` | `N=4` | `N=8` | `N=16` | Gain vs `Pass@1` |
+| 选优策略（合并 80 题） | `N=1` | `N=2` | `N=4` | `N=8` | `N=16` | 相对 `Pass@1` 增益 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `Random@N` | 30.0% | 30.0% | 30.0% | 30.0% | 32.5% | +2.5 pp |
 | `Diff-Cluster Maj@N` | 30.0% | 32.5% | 36.2% | 45.0% | 58.8% | +28.8 pp |
@@ -85,118 +87,119 @@ All 6 Verifier variants are trained on `Qwen2.5-Coder-7B-Instruct` using **4-bit
 | `Critique-RM (K=4) Pure BoN / Hyb` | 30.0% | 42.5% | 53.8% | **63.7%** | **73.8%** | **+43.8 pp** |
 | *Oracle Pass@N* | *30.0%* | *43.8%* | *55.0%* | *63.7%* | *75.0%* | *+45.0 pp* |
 
-- **Hybrid Verifier-Weighted Voting (`S(C_k) = Σ_{y ∈ C_k} p_ver(x, y)`)** consistently matches or outperforms pure Best-of-N across every paradigm (e.g., `BT-RM Exec-Aware` `71.2% -> 73.8%` combined, `67.5% -> 72.5%` on `cachetools`; `BT-RM Diff-Only` `62.5% -> 72.5%` on `colorama`).
-- Per-repository scaling curves are also archived in [assets/tts_scaling_cachetools.png](assets/tts_scaling_cachetools.png) and [assets/tts_scaling_colorama.png](assets/tts_scaling_colorama.png).
+- **Hybrid Verifier-Weighted Voting（`S(C_k) = Σ_{y ∈ C_k} p_ver(x, y)`）** 在所有 Verifier 范式上均稳定持平或超越纯 Best-of-N（如 `BT-RM Exec-Aware` 从 `71.2% → 73.8%`，`cachetools` 从 `67.5% → 72.5%`；`BT-RM Diff-Only` 在 `colorama` 从 `62.5% → 72.5%`）。
+- 分仓库 Scaling 曲线见 [assets/tts_scaling_cachetools.png](assets/tts_scaling_cachetools.png) 与 [assets/tts_scaling_colorama.png](assets/tts_scaling_colorama.png)。
 
 ---
 
-## 4. Exp 3: Key Scientific Findings & Ablations
+## 4. Exp 3：关键科学发现与消融分析
 
-### Exp 3A: Headline Discovery — *Weak-Oracle Anchoring Bias* (`Diff-Only` vs `Execution-Aware`)
+### Exp 3A：核心发现 — *Weak-Oracle Anchoring Bias*（`Diff-Only` vs `Execution-Aware`）
 
 ![Weak-Oracle Anchoring Bias Ablation](assets/ablation_diff_vs_exec_combined.png)
 
-Feeding weak public test outcomes (`Weak Public Test: PASSED`) directly into a Pointwise BCE ORM creates a striking **shortcut anchoring effect**:
-- **Shortcut Trap**: Because 88.6% of public-passing patches in training are truly correct, `ORM (Exec-Aware)` boosts overall AUROC (`0.9274 -> 0.9778`) by heavily weighting `"PASSED"`, which degrades discrimination *among* public-passing patches (**Tier-3 Hard-Neg AUROC = `0.7266`**, FP Interception `@85% TP = 41.4%`).
-- **Semantic Decoupling**: Stripping execution logs (`ORM Diff-Only`) forces pure semantic patch-vs-bug inspection, surging **Tier-3 Hard-Neg AUROC to `0.9009`** (`0.9808` on `cachetools`) and **Weak-Test FP Interception to `78.6%` (`@90% TP`) / `90.0%` (`@85% TP`, catching `63/70` false positives)**!
-- **Architectural Implication**: Combining **Execution Filtering orthogonally with a Diff-Only Semantic Verifier (`Weak-Filter + ORM Diff-Only`)** captures the best of both worlds — zero anchoring bias AND **`73.8%` Fix Rate (`97.2%` Gap Recovery, `100%` Oracle on `cachetools`)**!
+将弱公开测试通过状态（`Weak Public Test: PASSED`）直接拼接进 Pointwise BCE ORM 会诱发显著的**捷径锚定偏置**：
+- **捷径陷阱**：由于训练集中 88.6% 通过弱测试的补丁最终确实正确，`ORM (Exec-Aware)` 虽借 `"PASSED"` 将全局 AUROC 从 `0.9274` 抬升至 `0.9778`，但在最关键的**通过弱测试的子集内部**判别力大幅退化（**Tier-3 难负 AUROC 仅 `0.7266`**，`@85% TP` 假阳性拦截率仅 `41.4%`）。
+- **语义解耦**：彻底移除执行日志后（`ORM Diff-Only`），模型被迫执行纯代码语义与缺陷根因审查，**Tier-3 难负 AUROC 飙升至 `0.9009`**（`cachetools` 达 `0.9808`），**弱测假阳性拦截率跃升至 `78.6%`（`@90% TP`）与 `90.0%`（`@85% TP`，精准拦截 `63/70` 条假阳性补丁）**。
+- **架构启示**：将**执行硬过滤**与**无日志语义验证器**正交解耦（**`Weak-Filter + ORM Diff-Only`**），在零额外测试成本下同时消除锚定偏置并实现 **`73.8%` 修复率（`97.2%` Gap Recovery、`cachetools 100% Oracle`）**。
 
-### Reliability & Calibration Contrast
+### 概率校准可靠性对比（Reliability Diagram）
 
 ![Verifier Reliability Diagram](assets/reliability_combined.png)
 
-- **Pointwise ORM + Internal `train_cal` Temperature Scaling** achieves **`ECE = 0.0490`** (`0.0207` on `cachetools`), tightly tracking the diagonal.
-- **Raw Generative Critique-RM (`K=1/4`)** is **strictly monotonic** (`0.00 -> 0.50 -> 0.72 -> 0.84 -> 0.91 -> 0.97 -> 1.00` empirical pass rate across bins) yet systematically **under-confident** (`ECE = 0.1767–0.1812`), explaining why raw generative first-token probabilities excel at ranking (`BoN@16 = 73.8%`) while benefiting from scalar calibration for calibrated Dual-Gate thresholding.
+- **Pointwise ORM + 内部 `train_cal` Temperature Scaling** 取得最优校准度 **`ECE = 0.0490`**（`cachetools` 低至 `0.0207`），紧密贴合理想对角线。
+- **原始 Generative Critique-RM（`K=1/4`）** 跨分箱严格单调递增（实际通过率 `0.00 → 0.50 → 0.72 → 0.84 → 0.91 → 0.97 → 1.00`），但系统性**欠自信**（`ECE = 0.1767–0.1812`），解释了其为何纯排序极强（`BoN@16 = 73.8%`），而用于置信度阈值拒答（Dual Gate）时仍需标量后校准。
 
-### Exp 3B: Compute Allocation Pareto — Policy Budget `N` vs Verifier Critiques `K`
+### Exp 3B：算力分配 Pareto — Policy 采样数 `N` vs Verifier 审查数 `K`
 
 ![Compute Allocation Pareto](assets/pareto_n_vs_k.png)
 
-- **Small/Medium Budgets (`cost < 15`)**: Spending compute on **Policy exploration (`N: 2 -> 4 -> 8` at `K=1`)** strictly dominates deeper critique sampling (`N=4, K=1` achieves `55.0%` at cost `4.6` vs `N=4, K=4` at `53.8%` / cost `6.4`).
-- **Large Candidate Pools (`N=16`)**: Increasing Verifier self-consistency **`K=1 -> K=2 -> K=4`** monotonically lifts pure `Best-of-16` from **`71.2% -> 72.5% -> 73.8%`** (`+2.6 pp`, reaching `100%` Oracle on `cachetools`), while **Hybrid Critique-Weighted Voting** already saturates **`73.8%`** at **`K=2`** (saving 19% compute vs `K=4`).
+- **中低算力预算（`cost < 15`）**：优先将算力分配给 **Policy 探索（在 `K=1` 下将 `N` 从 `2 → 4 → 8`）** 严格优于堆叠验证次数（例如 `N=4, K=1` 以 `4.6` 算力达 `55.0%`，优于 `N=4, K=4` 的 `6.4` 算力 / `53.8%`）。
+- **高候选池预算（`N=16`）**：候选歧义与假阳性累积后，将 Verifier 自洽采样从 **`K=1 → K=2 → K=4`** 单调抬升纯 `Best-of-16`（**`71.2% → 72.5% → 73.8%`**，`+2.6 pp`，`cachetools` 达 `100% Oracle`）；而 **Hybrid Critique-Weighted Voting** 在 **`K=2`** 即饱和至 `73.8%`（较 `K=4` 节省 19% 算力）。
 
-### Qualitative Case Study: Zero-Shot Tier-3 False Positive Caught on Unseen `cachetools`
-On `cachetools__logic_flip__027` (sample `13`), the agent's patch **passed the weak public test (`public_pass=True`)** yet broke hidden eviction tests (`hidden_pass=False`). Our 7B Generative Critique-RM (never trained on `cachetools`) caught it with `prob = 0.0001` (`FAIL`):
+### 定性案例：未见仓库 `cachetools` 零样本揪出 Tier-3 假阳性补丁
+在 `cachetools__logic_flip__027`（sample `13`）上，Agent 生成的补丁**通过了弱公开测试（`public_pass=True`）**，却破坏了隐藏淘汰测试（`hidden_pass=False`）。从未见过 `cachetools` 的 7B Generative Critique-RM 给出了 `prob = 0.0001`（`FAIL`）并精准定位根因：
 > *`<critique>` The patch does not fix the reported failure. The crash occurs when `popitem()` reaches an empty cache (`curr is root`), but the diff modifies `LFUCache.__touch()`, which is unrelated to `popitem()` behavior. It replaces creation of a new count-link with reusing the existing link, so `link.next` points at itself and insertion corrupts the linked list. This would likely break normal eviction...*
 
 ---
 
-## 5. Exp 4: Industrial `verl 0.10.0` RLVR Closed-Loop
+## 5. Exp 4：工业级 `verl 0.10.0` RLVR 闭环实测
 
-We validated an end-to-end **`verl 0.10.0` V1 (`Ray + TransferQueue + FSDP2 + vLLM 0.34 Hybrid Engine`)** GRPO RLVR loop on `Qwen2.5-Coder-3B-Instruct` using real repository-level pytest rewards inside `/dev/shm` tmpfs `IsolatedSandbox` (`306` train tasks / `37` internal val tasks across 14 training repos, strictly zero leakage of `cachetools`/`colorama`).
+我们在 `Qwen2.5-Coder-3B-Instruct` 上完整打通了 **`verl 0.10.0` V1（Ray + TransferQueue + FSDP2 + vLLM 0.34 Async Hybrid Engine）** GRPO RLVR 训练闭环，奖励函数直接接入基于 `/dev/shm` tmpfs 的真实仓库级 `IsolatedSandbox` pytest 验证（14 训练仓库切分 `306` 训练题 / `37` 内部验证题，严格隔离 `cachetools`/`colorama`）：
 
-- **Runtime & Hardware**: Single shared RTX 5090 (Blackwell `sm_120`, only ~19.0 GB free VRAM, co-tenant jobs 100% unaffected), **`6/6` steps completed in `17m 52s`**, zero OOM, zero disk writes to `/`.
-- **Hybrid Engine Memory Scheduling (Live `nvidia-smi`)**:
-  - Rollout phase: `VLLM::Worker` `8.60 GB` + `ray::WorkerDict` (FSDP2 offloaded) **`1.13 GB`** (`9.21 GB` free headroom).
-  - Actor update phase: `VLLM::Worker` slept down to **`0.75 GB` (`-7.85 GB` freed)**, FSDP2 Actor peaked at **`3.41 GB` allocated / `6.30 GB` reserved** (`11.00 GB` free headroom) with zero memory creep across all 6 steps.
-- **Throughput, Sync & Numerical Fidelity**:
-  - Steady-state throughput (Steps 2–5): **`233.7 – 291.8 tok/s`** (`14–16s` per 32 rollouts + parallel real repo `IsolatedSandbox` pytest in `/dev/shm`).
-  - FSDP2 DTensor -> vLLM in-memory weight sync: **`0.28 – 0.53s`** (`update_weights`).
-  - vLLM 0.34 vs FSDP2 SDPA log-prob fidelity: **`Pearson r = 0.9994 – 0.9997`**.
-  - Train rewards ranged `0.081–0.309` (`max=1.0`, `actor/entropy = 0.087–0.139`, `grad_norm = 0.193–0.479`), with internal val (`37` tasks) at **`21.6%` real-repo pass rate (`54.1%` AST valid, `0.0%` hack attempts)** at Step 0 & Step 4 (`global_step_6` checkpoint serialized cleanly).
+- **硬件与运行记录**：单卡共享 RTX 5090（Blackwell `sm_120`，可用显存仅 ~19.0 GB，同卡其他进程零受影响），**完整跑通 `6/6` 步（总耗时 `17m 52s`）**，零 OOM、系统盘 `/` 零写入。
+- **Hybrid Engine 分时显存调度（实时 `nvidia-smi`）**：
+  - Rollout 阶段：`VLLM::Worker` 占 `8.60 GB` + `ray::WorkerDict`（FSDP2 Offload）仅占 **`1.13 GB`**（整卡保留 `9.21 GB` 安全余量）。
+  - Actor 更新阶段：`VLLM::Worker` 自动睡眠释放至 **`0.75 GB`（释放 `7.85 GB`）**，FSDP2 Actor 峰值锁定 **`3.41 GB` allocated / `6.30 GB` reserved**（整卡保留 `11.00 GB` 余量），全 6 步零显存增长。
+- **吞吐、权重同步与数值一致性**：
+  - 稳态吞吐（Steps 2–5）：**`233.7 – 291.8 tok/s`**（单步 32 条异步 Rollout + `/dev/shm` 并发真实仓库 pytest 仅 `14–16s`）。
+  - FSDP2 DTensor → vLLM 内存直传权重同步：**`0.28 – 0.53s`**（`update_weights`）。
+  - vLLM 0.34 与 FSDP2 SDPA 概率数值一致性：**皮尔逊相关 `r = 0.9994 – 0.9997`**。
+  - 训练奖励分布在 `0.081–0.309`（`max=1.0`，`actor/entropy = 0.087–0.139`，`grad_norm = 0.193–0.479`），内部验证集（37 题）Step 0 与 Step 4 真实仓库通过率 **`21.6%`（`54.1%` AST 合法、`0.0%` hack 行为）**，并成功序列化 `global_step_6` checkpoint。
 
-See [verl_integration/VERL_NOTES.md](verl_integration/VERL_NOTES.md) for the complete `verl 0.10.0` architecture diagram, 5 production debugging war stories (`TransferQueue`, `attn_implementation=sdpa`, FSDP2 `CPUOffloadPolicy` lazy DTensor weight sync saving `10.7 GB`, `use_fused_kernels=False` on Blackwell `sm_120a`, and 50× chunked entropy VRAM reduction), and comparison against custom single-GPU GRPO.
+完整架构拓扑、5 项生产排障记录（`TransferQueue`、无 `flash_attn` 下 `attn_implementation=sdpa`、FSDP2 `CPUOffloadPolicy` 懒流式同步立省 `10.7 GB`、Blackwell `sm_120a` TileLang 规避、以及 50× 分块熵显存压缩）及与自研单卡 GRPO 的详细对比见 [verl_integration/VERL_NOTES.md](verl_integration/VERL_NOTES.md)。
 
 ---
 
-## 6. Repository Structure
+## 6. 仓库目录结构
 
 ```text
 CodePatch-Verifier/
-├── TECHNICAL_ROADMAP.md              # Design specification & zero-leakage protocol
-├── README.md                         # Full results, figures, ablations & reproduction
-├── assets/                           # Publication-grade figures (TTS, Ablation, Calibration, Pareto)
-├── results/                          # Frozen JSON evaluation reports for all 6 Verifier models
-├── verifier/                         # Core zero-leakage library
-│   ├── constants.py                  # Strict HELD_OUT_REPOS & DEFAULT_CALIBRATION_REPOS guards
-│   ├── diff_utils.py                 # Pure-Python unified diff applier, ±40-line context, AST clustering
-│   ├── weak_oracle.py                # Deterministic 1-test/20% weak split + Tier-1/2/3 annotation
-│   ├── prompt_builder.py             # diff_only & execution_aware templates + wire-level firewall
-│   └── sandbox_runner.py             # IsolatedSandbox (/dev/shm) + rg-accelerated Weak-Oracle agent
-├── data/                             # Phase 1 & Phase 3A data pipelines
-│   ├── simulate_weak_oracle.py       # Verify 472/472 initial-fail weak specs
-│   ├── sample_eval_n16.py            # Freeze N=16 cross-repo eval pool (cachetools + colorama)
-│   ├── sample_train_rollouts.py      # Weak-Oracle multi-turn train rollouts
-│   ├── build_verifier_pool.py        # SHA-256 dedup, Tier-1/2/3 labeling, <=20% Easy-Neg balancing
-│   └── synth_critiques.py            # DeepSeek async critique synthesis + verdict rejection sampling
-├── training/                         # Phase 2 & Phase 3B training pipelines
-│   ├── losses.py                     # Weighted BCE, Temperature Scaling, BT-Margin, Critique logit
-│   ├── scalar_model.py               # No-lm_head QLoRA Qwen2Model + FP32 linear head
-│   ├── train_pointwise_orm.py        # Model 1: Pointwise ORM + internal train_cal Temp Scaling
-│   ├── train_pairwise_rm.py          # Model 2: Same-task Pairwise BT-RM (direct & 2-phase backward)
-│   └── train_generative_rm.py        # Model 3: Assistant-masked Critique-RM + CPU BF16 merge
-├── eval/                             # Unified scoring, Bootstrap TTS eval & plotting
-│   ├── score_candidates.py           # Scalar + vLLM Prefix Caching K-sample logit scoring
-│   ├── eval_tts_scaling.py           # Paired nested N=1..16 evaluation + 95% Bootstrap CI
-│   ├── eval_calibration_fp.py        # AUROC / AUPRC / Tier-3 AUROC / ECE / FP Interception
-│   ├── analyze_n_vs_k_pareto.py      # Policy N vs Verifier K compute-allocation Pareto matrix
-│   └── plot_scaling_curves.py        # Publication-grade TTS, Reliability & Anchoring-Bias figures
-├── verl_integration/                 # Phase 4: Industrial verl 0.10.0 RLVR loop
-│   ├── prepare_verl_dataset.py       # AST function extraction -> zero-leakage Parquet splits
-│   ├── reward_fn.py                  # Repo-level IsolatedSandbox pytest + bounded Verifier shaping
-│   ├── run_verl_grpo_5090.sh         # RTX 5090 32GB FSDP2 + vLLM Hybrid Engine launcher
-│   ├── run_verl_grpo_4090.sh         # RTX 4090 24GB single-GPU fallback launcher
-│   └── VERL_NOTES.md                 # Systems engineering, VRAM scheduling & war stories
-├── configs/                          # Reproducible YAML configs (ORM / BT-RM / Critique-RM / verl)
-├── scripts/                          # End-to-end remote pipeline & figure generation scripts
-└── tests/                            # 30 automated unit tests (zero-leakage, diff/oracle, losses, TTS)
+├── README.md                         # 中文项目总览、核心图表与复现命令
+├── README_EN.md                      # English documentation
+├── TECHNICAL_ROADMAP.md              # 技术路线与零泄露设计规范
+├── assets/                           # 6 张核心消融图（TTS、锚定偏置、校准曲线、Pareto）
+├── results/                          # 全部 6 个 Verifier 的冻结评测 JSON 报告
+├── verifier/                         # 零泄露核心基础库
+│   ├── constants.py                  # HELD_OUT_REPOS 与 DEFAULT_CALIBRATION_REPOS 强约束
+│   ├── diff_utils.py                 # 纯 Python Unified Diff 应用、±40 行上下文、AST 规范聚类
+│   ├── weak_oracle.py                # 确定性 1-test/20% 弱测试切分与 Tier-1/2/3 分层标注
+│   ├── prompt_builder.py             # diff_only / execution_aware 模板与线级防泄露防火墙
+│   └── sandbox_runner.py             # IsolatedSandbox (/dev/shm) 与 rg 加速 Weak-Oracle Agent
+├── data/                             # Phase 1 与 Phase 3A 数据流水线
+│   ├── simulate_weak_oracle.py       # 472/472 任务弱测试初始失败校验
+│   ├── sample_eval_n16.py            # 冻结跨仓 N=16 评测池（cachetools + colorama）
+│   ├── sample_train_rollouts.py      # Weak-Oracle 多轮训练轨迹采样
+│   ├── build_verifier_pool.py        # SHA-256 去重、三级难负标注与 <=20% Easy-Neg 均衡
+│   └── synth_critiques.py            # DeepSeek 异步 Critique 合成与 Verdict 拒绝采样
+├── training/                         # Phase 2 与 Phase 3B 模型训练脚本
+│   ├── losses.py                     # 加权 BCE、Temperature Scaling、BT-Margin、Critique Logit
+│   ├── scalar_model.py               # 无 lm_head QLoRA Qwen2Model + FP32 标量头
+│   ├── train_pointwise_orm.py        # Model 1：Pointwise ORM + 内部 train_cal 温度校准
+│   ├── train_pairwise_rm.py          # Model 2：同题配对 Pairwise BT-RM
+│   └── train_generative_rm.py        # Model 3：Assistant-Mask Critique-RM + CPU BF16 无损合并
+├── eval/                             # 统一打分、Bootstrap TTS 评测与可视化
+│   ├── score_candidates.py           # 标量打分 + vLLM Prefix Caching K-sample 首 token logit 打分
+│   ├── eval_tts_scaling.py           # 嵌套 N=1..16 配对评测与 95% 任务簇 Bootstrap CI
+│   ├── eval_calibration_fp.py        # AUROC / AUPRC / Tier-3 AUROC / ECE / 弱测假阳性拦截
+│   ├── analyze_n_vs_k_pareto.py      # Policy N vs Verifier K 算力分配 Pareto 矩阵分析
+│   └── plot_scaling_curves.py        # 生成 TTS、Reliability Diagram 与 Anchoring Bias 图表
+├── verl_integration/                 # Phase 4：工业级 verl 0.10.0 RLVR 闭环
+│   ├── prepare_verl_dataset.py       # AST 函数抽取 → 零泄露 Parquet 数据集构建
+│   ├── reward_fn.py                  # 真实仓库级 IsolatedSandbox pytest + 有界 Verifier 塑形奖励
+│   ├── run_verl_grpo_5090.sh         # RTX 5090 32GB FSDP2 + vLLM Hybrid Engine 启动脚本
+│   ├── run_verl_grpo_4090.sh         # RTX 4090 24GB 单卡适配启动脚本
+│   └── VERL_NOTES.md                 # 系统架构、显存分时调度与生产排障复盘
+├── configs/                          # 可复现 YAML 配置（ORM / BT-RM / Critique-RM / verl）
+├── scripts/                          # 端到端远端训练、评测与出图脚本
+└── tests/                            # 30 项自动化单元测试（防泄露、Diff/Oracle、Loss、TTS）
 ```
 
 ---
 
-## 7. Reproduction & Unit Tests
+## 7. 复现与单元测试
 
 ```bash
-# Run all 30 unit tests (zero-leakage firewall, diff/AST clustering, losses, TTS & verl reward_fn)
+# 运行全部 30 项自动化单测（零泄露防火墙、Diff/AST 聚类、损失函数、TTS 与 verl reward_fn）
 python -m pytest -v
 
-# Re-run full Phase 2 (4 scalar Verifiers) & Phase 3 (Generative Critique-RM K=1, 4) on RTX 4090
+# 在 RTX 4090 上复现 Phase 2（4 个标量 Verifier）与 Phase 3（Generative Critique-RM K=1, 4）
 STAGE=phase2 bash scripts/run_all_verifiers_4090.sh
 STAGE=phase3 bash scripts/run_all_verifiers_4090.sh
 
-# Regenerate all 6 ablation figures from frozen JSON results
+# 基于冻结 JSON 报告重新生成全部 6 张消融图表
 bash scripts/generate_phase3_figures_4090.sh
 
-# Run Phase 4 industrial verl 0.10.0 GRPO RLVR closed-loop on RTX 5090
+# 在 RTX 5090 上运行 Phase 4 工业级 verl 0.10.0 GRPO RLVR 闭环
 TOTAL_STEPS=6 TRAIN_BS=8 ROLLOUT_N=4 GPU_MEM_UTIL=0.25 bash verl_integration/run_verl_grpo_5090.sh
 ```
